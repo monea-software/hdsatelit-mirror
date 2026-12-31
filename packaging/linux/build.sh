@@ -11,6 +11,7 @@ set -eo pipefail
 here=$(cd "$(dirname "$0")" && pwd) root=$(cd "$(dirname "$0")/../.." && pwd)
 program=$1 libraries=$2 fallback=$3 out=$(mkdir -p "$4" && cd "$4" && pwd) runtime=$5
 version=$(sed -n 's/^var version = "\(.*\)"/\1/p' "$root/net.go")
+deb=$version-2          # the number after the line: the .deb was made again for the same version of the program
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 umask 022
 
@@ -32,13 +33,14 @@ mkdir -p "$d/usr/bin" "$d/usr/share/applications" "$d/DEBIAN"
 ln -s ../lib/hdsatelit-mirror/hdsatelit-mirror "$d/usr/bin/hdsatelit-mirror"
 install -m 644 "$here/com.hdsatelit.mirror.desktop" "$d/usr/share/applications/"
 icons "$d/usr/share"
+# libasound2 without a number would be satisfied on Ubuntu 24.04 by liboss4-salsa-asound2, which has only a part of ALSA, and apt chooses that one
 cat >"$d/DEBIAN/control" <<END
 Package: hdsatelit-mirror
-Version: $version
+Version: $deb
 Architecture: amd64
 Maintainer: Monea Software <contact@hdsatelit.com>
 Installed-Size: $(du -sk "$d/usr" | cut -f1)
-Depends: libc6 (>= 2.35), libpulse0, libasound2 | libasound2t64, libva2, libva-drm2, libdrm2, libegl1, libgl1, libssl3 | libssl3t64, libxkbcommon0
+Depends: libc6 (>= 2.35), libpulse0, libasound2t64 | libasound2 (>= 1.2.6), libva2, libva-drm2, libdrm2, libegl1, libgl1, libssl3 | libssl3t64, libxkbcommon0
 Recommends: va-driver-all, libdecor-0-plugin-1-gtk | libdecor-0-plugin-1-cairo
 Section: video
 Priority: optional
@@ -48,7 +50,7 @@ Description: The screen of your HD Satelit receiver, in a window
  menus, picture and sound; the keyboard and the mouse do what its remote
  control does. It works only with receivers that have the HD Satelit image.
 END
-dpkg-deb --root-owner-group -Zxz -b "$d" "$out/hdsatelit-mirror_${version}_amd64.deb"
+dpkg-deb --root-owner-group -Zxz -b "$d" "$out/hdsatelit-mirror_${deb}_amd64.deb"
 
 # ---------------------------------------------------------------- AppImage
 a=$t/HDSatelit-Mirror.AppDir

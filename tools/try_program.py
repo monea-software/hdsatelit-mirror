@@ -84,7 +84,11 @@ def test_only_one():
 			x.do("click 400 300")
 			time.sleep(.5)
 			c = [m for m in r.mouse if m["fel"] == "clic"][0]
-			assert abs(float(c["xp"]) - 400 / 12.8) < .1 and abs(float(c["yp"]) - 300 / 7.2) < .1 and r.row == 2, (c, r.row)
+			# the window is smaller than it asks for on a small screen, and the picture keeps its shape in it
+			W, H = s["size"]
+			w = min(W, H * 16 / 9)
+			px, py = (400 - (W - w) / 2) / w * 100, (300 - (H - w * 9 / 16) / 2) / (w * 9 / 16) * 100
+			assert abs(float(c["xp"]) - px) < .2 and abs(float(c["yp"]) - py) < .2 and r.row == 2, (c, px, py, r.row)
 			x.do("wheel -1")
 			time.sleep(.4)
 			assert r.mouse[-1]["fel"] == "rotita" and r.mouse[-1]["pasi"] == "1", r.mouse[-1]
@@ -99,7 +103,7 @@ def test_only_one():
 			x.do("key 4000003a", "key 4000003d", "key 4000004b", "text 5", "text l", "key 8")
 			time.sleep(1.2)
 			assert "85%" in s["own"] and r.keys[n:n + 3] == [398, 401, 402] and "5" in r.texts and "l" in "".join(r.texts) and r.texts[-1] == "\b" and 364 in r.keys, (r.keys[n:], r.texts)
-			x.do("move 600 715")
+			x.do("move %d %d" % (W // 2, H - 5))
 			x.wait("the row of buttons", lambda s: True)
 			x.shot("buttons")
 			return "first picture %s ms, keys and mouse %s ms" % (s["first_ms"], k)

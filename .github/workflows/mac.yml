@@ -98,7 +98,12 @@ jobs:
           codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
           "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
-          MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password
+          MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password new_mac asleep_again no_phones languages
+          # somebody whose folders have letters outside of the simple ones
+          for name in "Zoe Żółć ăîșț" "Николай Ёжиков" "محمد علي"; do
+            h="/tmp/$name"; mkdir -p "$h/Applications" "$h/tmp"; cp -R "/tmp/HD Satelit Mirror.app" "$h/Applications/"
+            HOME="$h" TMPDIR="$h/tmp" python3 tools/try_home.py "$h/Applications/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts "$name"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
