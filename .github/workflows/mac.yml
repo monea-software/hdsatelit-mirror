@@ -1,0 +1,82 @@
+# Copyright (C) 2026 moneasoftware.com (Monea Eduard) & hdsatelit.com (HD Satelit)
+# SPDX-License-Identifier: GPL-2.0-only
+# HD Satelit Mirror for Mac: the libraries on both kinds of Mac, then one application for both, tried on both against receivers that are not
+# real. Windows and Linux are built elsewhere, with the scripts of packaging/.
+name: mac
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  libraries:
+    strategy:
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: kept
+        with:
+          path: libs/out-macos
+          key: libs-${{ matrix.os }}-${{ hashFiles('packaging/libraries/*') }}
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm ninja meson pkg-config
+          mkdir -p libs && WORK=$PWD/libs JOBS=4 bash packaging/libraries/build.sh macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libs-${{ matrix.os }}
+          path: libs/out-macos
+  application:
+    needs: libraries
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          path: libs
+      - run: go test .
+      - run: bash packaging/program.sh programs "darwin/arm64 darwin/amd64"
+      - run: |
+          mkdir sdl
+          curl -sSL --fail -o sdl/SDL3-3.4.22.dmg https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.dmg
+          curl -sSL --fail -o sdl/SDL3_ttf-3.2.2.dmg https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.dmg
+          echo "9f5e89a9280b25ed82fc74f647d56fc75e5aac10da3e79851db43c9725365231  sdl/SDL3-3.4.22.dmg" | shasum -a 256 -c
+          bash packaging/mac/build.sh programs libs/libs-macos-15 libs/libs-macos-15-intel sdl out
+          shasum -a 256 out/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HDSatelit-Mirror-macOS
+          path: out/*.dmg
+  try:
+    needs: application
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: HDSatelit-Mirror-macOS
+      - run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
+          cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/
+          codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
+          "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
+          for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
+          brew install ffmpeg
+          bash tools/make_channel.sh channel.ts
+          python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby channels password
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures

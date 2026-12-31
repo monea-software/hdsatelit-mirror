@@ -1,0 +1,22 @@
+#!/bin/sh
+# Starts HD Satelit Mirror from the AppImage. The sound and video libraries of the system are used; only one that is missing is taken from
+# the package.
+here=$(dirname "$(readlink -f "$0")")
+own=$here/usr/lib/hdsatelit-mirror
+missing=$(ldd "$own/libmpv.so.2" "$own/libSDL3.so.0" 2>/dev/null | sed -n 's/^[[:space:]]*\([^ ]*\) => not found.*/\1/p' | sort -u)
+if [ -n "$missing" ]; then
+	more=$(mktemp -d "${TMPDIR:-/tmp}/hdsatelit-mirror.XXXXXX")
+	trap 'rm -rf "$more"' EXIT
+	# those that are missing, and what they need in turn
+	while [ -n "$missing" ]; do
+		again=
+		for f in $missing; do
+			[ -e "$here/usr/lib/fallback/$f" ] && [ ! -e "$more/$f" ] && ln -s "$here/usr/lib/fallback/$f" "$more/$f" && again=1
+		done
+		[ -n "$again" ] || break
+		missing=$(LD_LIBRARY_PATH=$more ldd "$own/libmpv.so.2" "$own/libSDL3.so.0" 2>/dev/null | sed -n 's/^[[:space:]]*\([^ ]*\) => not found.*/\1/p' | sort -u)
+	done
+	LD_LIBRARY_PATH=$more${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} "$own/hdsatelit-mirror" "$@"
+	exit $?
+fi
+exec "$own/hdsatelit-mirror" "$@"

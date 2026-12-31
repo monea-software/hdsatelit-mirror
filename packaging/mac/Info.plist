@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>HD Satelit Mirror</string>
+	<key>CFBundleDisplayName</key><string>HD Satelit Mirror</string>
+	<key>CFBundleIdentifier</key><string>com.hdsatelit.mirror</string>
+	<key>CFBundleVersion</key><string>@VERSION@</string>
+	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
+	<key>CFBundleExecutable</key><string>hdsatelit-mirror</string>
+	<key>CFBundleIconFile</key><string>icon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleLocalizations</key><array>@LANGUAGES@</array>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.video</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+	<key>NSLocalNetworkUsageDescription</key><string>HD Satelit Mirror looks for your receiver in the home network and shows its screen.</string>
+	<key>NSHumanReadableCopyright</key><string>© 2026 moneasoftware.com (Monea Eduard) &amp; hdsatelit.com (HD Satelit). GNU GPL v2</string>
+</dict>
+</plist>

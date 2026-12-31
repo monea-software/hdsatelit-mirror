@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=HD Satelit Mirror
+Comment=The screen of your HD Satelit receiver, in a window
+Comment[de]=Der Bildschirm deines HD Satelit-Receivers in einem Fenster
+Comment[fr]=L'écran de votre récepteur HD Satelit, dans une fenêtre
+Comment[it]=Lo schermo del tuo ricevitore HD Satelit, in una finestra
+Comment[pl]=Ekran Twojego odbiornika HD Satelit w oknie
+Comment[ro]=Ecranul receptorului tău HD Satelit, într-o fereastră
+Exec=hdsatelit-mirror
+Icon=com.hdsatelit.mirror
+Terminal=false
+Categories=AudioVideo;Video;TV;
+StartupWMClass=com.hdsatelit.mirror
