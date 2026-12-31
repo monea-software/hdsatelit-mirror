@@ -576,7 +576,10 @@ def main():
 				bad += 1
 				print("BAD  %-12s %5.1f s  %s: %s" % (n[5:], time.time() - t, type(e).__name__, e), flush=True)
 				if Run.last:
-					print("\n".join("     " + l for l in Run.last.p.log if "hader" not in l and "Set property" not in l)[-6000:], flush=True)
+					log = [l for l in Run.last.p.log if "hader" not in l and "Set property" not in l]
+					fall = [i for i, l in enumerate(log) if l.startswith(("fatal error", "SIG", "panic:", "unexpected fault", "runtime:"))]
+					text = "\n".join("     " + l for l in (log[max(0, fall[0] - 25):] if fall else log))
+					print(text[:16000] if fall else text[-6000:], flush=True)
 	sys.exit(1 if bad else 0)
 
 

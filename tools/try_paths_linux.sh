@@ -13,8 +13,8 @@ mkdir -p "$work/tools"; cp "$here"/*.py "$work/tools/"; cp "$packages"/*.deb "$p
 cat >"$work/in.sh" <<'IN'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
+apt-get install -y -qq --no-install-recommends /w/hdsatelit-mirror_*.deb >/dev/null 2>&1          # first: see try_linux.sh
 apt-get install -y -qq --no-install-recommends xvfb python3 libegl1 libgl1-mesa-dri >/dev/null 2>&1
-apt-get install -y -qq --no-install-recommends /w/hdsatelit-mirror_*.deb >/dev/null 2>&1
 useradd tester; . /etc/os-release; echo "== $PRETTY_NAME"
 # not xvfb-run: it does not bear a TMPDIR with spaces
 Xvfb :77 -ac -nolisten tcp -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2

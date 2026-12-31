@@ -5,8 +5,11 @@
 name: mac
 on:
   workflow_dispatch:
+    inputs:
+      tests: {description: "Only these tests of tools/try_program.py", default: ""}
+      repeat: {description: "How many times", default: "1"}
   push:
-    tags: ["v*"]
+    tags: ["v*-mac-*"]
 permissions:
   contents: read
 jobs:
@@ -93,13 +96,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: channel
-      - run: |
+      - env:
+          ALL: only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password new_mac asleep_again no_phones languages
+          TESTS: ${{ inputs.tests }}
+          REPEAT: ${{ inputs.repeat }}
+        run: |
           hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
           cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/
           codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
           "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
-          MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password new_mac asleep_again no_phones languages
+          bad=0
+          for i in $(seq "${REPEAT:-1}"); do
+            MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures ${TESTS:-$ALL} || bad=1
+          done
+          [ $bad = 0 ]
+          [ -z "$TESTS" ] || exit 0
           # somebody whose folders have letters outside of the simple ones
           for name in "Zoe Żółć ăîșț" "Николай Ёжиков" "محمد علي"; do
             h="/tmp/$name"; mkdir -p "$h/Applications" "$h/tmp"; cp -R "/tmp/HD Satelit Mirror.app" "$h/Applications/"
