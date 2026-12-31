@@ -12,6 +12,7 @@ import gzip
 import http.server
 import json
 import socket
+import socketserver
 import struct
 import threading
 import time
@@ -242,6 +243,11 @@ class Receiver(object):
 					pass
 
 		class Server(http.server.ThreadingHTTPServer):
+			def server_bind(self):
+				# without the question for its own name, which some computers answer only after 35 seconds
+				socketserver.TCPServer.server_bind(self)
+				self.server_name, self.server_port = self.server_address[:2]
+
 			daemon_threads = True
 			allow_reuse_address = True
 

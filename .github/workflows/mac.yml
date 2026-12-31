@@ -78,6 +78,7 @@ jobs:
           name: HDSatelit-Mirror-macOS
           path: out/*.dmg
   try:
+    timeout-minutes: 30
     needs: [application, channel]
     strategy:
       fail-fast: false

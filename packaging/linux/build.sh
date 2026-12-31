@@ -33,7 +33,8 @@ mkdir -p "$d/usr/bin" "$d/usr/share/applications" "$d/DEBIAN"
 ln -s ../lib/hdsatelit-mirror/hdsatelit-mirror "$d/usr/bin/hdsatelit-mirror"
 install -m 644 "$here/com.hdsatelit.mirror.desktop" "$d/usr/share/applications/"
 icons "$d/usr/share"
-# libasound2 without a number would be satisfied on Ubuntu 24.04 by liboss4-salsa-asound2, which has only a part of ALSA, and apt chooses that one
+# libasound2 without a number would be satisfied on Ubuntu 24.04 by liboss4-salsa-asound2, which has only a part of ALSA, and apt chooses that one;
+# with Conflicts apt also replaces it where the first .deb had brought it
 cat >"$d/DEBIAN/control" <<END
 Package: hdsatelit-mirror
 Version: $deb
@@ -41,6 +42,7 @@ Architecture: amd64
 Maintainer: Monea Software <contact@hdsatelit.com>
 Installed-Size: $(du -sk "$d/usr" | cut -f1)
 Depends: libc6 (>= 2.35), libpulse0, libasound2t64 | libasound2 (>= 1.2.6), libva2, libva-drm2, libdrm2, libegl1, libgl1, libssl3 | libssl3t64, libxkbcommon0
+Conflicts: liboss4-salsa-asound2
 Recommends: va-driver-all, libdecor-0-plugin-1-gtk | libdecor-0-plugin-1-cairo
 Section: video
 Priority: optional
