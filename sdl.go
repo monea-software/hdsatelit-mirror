@@ -33,6 +33,7 @@ var sdl struct {
 	GetWindowProperties          func(window uintptr) uint32
 	GetWindowPosition            func(window uintptr, x, y *int32) bool
 	SetWindowPosition            func(window uintptr, x, y int32) bool
+	SetWindowSize                func(window uintptr, w, h int32) bool
 	ShowWindow                   func(window uintptr) bool
 	MaximizeWindow               func(window uintptr) bool
 	HideWindow                   func(window uintptr) bool
@@ -40,6 +41,8 @@ var sdl struct {
 	DestroyWindow                func(window uintptr)
 	GetDisplayForRect            func(r *rect) uint32
 	GetDisplayBounds             func(display uint32, r *rect) bool
+	GetDisplayUsableBounds       func(display uint32, r *rect) bool
+	GetPrimaryDisplay            func() uint32
 	GetPreferredLocales          func(count *int32) uintptr
 	RaiseWindow                  func(window uintptr) bool
 	StartTextInput               func(window uintptr) bool
@@ -86,7 +89,9 @@ var sdl struct {
 	DisableScreenSaver           func() bool
 	EnableScreenSaver            func() bool
 	IOFromConstMem               func(p unsafe.Pointer, size uint64) uintptr
-	GLGetProcAddress             func(name string) uintptr `name:"SDL_GL_GetProcAddress"`
+	GLGetProcAddress             func(name string) uintptr          `name:"SDL_GL_GetProcAddress"`
+	GLGetCurrentContext          func() uintptr                     `name:"SDL_GL_GetCurrentContext"`
+	GLMakeCurrent                func(window, context uintptr) bool `name:"SDL_GL_MakeCurrent"`
 	ShowSimpleMessageBox         func(flags uint32, title, text string, window uintptr) bool
 	GetCurrentVideoDriver        func() string
 }

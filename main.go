@@ -117,7 +117,6 @@ func start(address, renderer, options string, probing bool) error {
 			return err
 		}
 	}
-	systemSignals()
 	sdl.SetAppMetadata(appName, version, "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_APP_ID", "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_RENDER_DIRECT3D_THREADSAFE", "1") // mpv decodes on the same device, from its own thread
@@ -213,6 +212,7 @@ func (a *app) createWindow(renderer string) error {
 	if a.kept.Place[2] >= 320 && a.kept.Place[3] >= 180 {
 		w, h = int32(a.kept.Place[2]), int32(a.kept.Place[3])
 	}
+	w, h = a.fitting(w, h)
 	names := []string{"opengl", ""}
 	if runtime.GOOS == "windows" {
 		names = []string{"direct3d11", "opengl", ""}
@@ -265,9 +265,24 @@ func (a *app) createWindow(renderer string) error {
 	// the colour of the program from the first moment, not a white window
 	a.fill(frect{0, 0, float32(a.width), float32(a.height)}, colorBack)
 	sdl.ShowWindow(a.window)
+	a.measure() // the system may have made it smaller
 	sdl.RenderPresent(a.renderer)
 	sdl.StartTextInput(a.window)
 	return nil
+}
+
+// fitting makes the size that is asked for smaller where the screen, without its bars and the title of the window, has no room for it.
+func (a *app) fitting(w, h int32) (int32, int32) {
+	display := sdl.GetPrimaryDisplay()
+	if p := a.kept.Place; p[2] > 0 && a.onScreen(p) {
+		display = sdl.GetDisplayForRect(&rect{int32(p[0]), int32(p[1]), int32(p[2]), int32(p[3])})
+	}
+	var room rect
+	if !sdl.GetDisplayUsableBounds(display, &room) || room.w < 320 || room.h < 240 {
+		return w, h
+	}
+	k := min(1, float64(room.w)/float64(w), float64(room.h-48)/float64(h))
+	return int32(float64(w) * k), int32(float64(h) * k)
 }
 
 // onScreen: the place of last time may be on a screen that is not there any more.
@@ -304,19 +319,33 @@ func (a *app) toFront() {
 }
 
 func (a *app) measure() {
+	if a.takeSize() {
+		a.dirty = true
+	}
+}
+
+func (a *app) takeSize() bool {
 	var w, h int32
 	sdl.GetRenderOutputSize(a.renderer, &w, &h)
 	if w < 1 || h < 1 {
-		return
+		return false
 	}
 	if w != a.width || h != a.height {
+		if runtime.GOOS == "darwin" {
+			// SDL tells OpenGL about the new size only when the next picture is shown. On a Mac without a graphics card of its own what is drawn before
+			// that goes past the end of the memory of the window; made current again, it is told now
+			if c := sdl.GLGetCurrentContext(); c != 0 {
+				sdl.GLMakeCurrent(a.window, 0)
+				sdl.GLMakeCurrent(a.window, c)
+			}
+		}
 		a.width, a.height = w, h
 		a.unit = max(0.6, min(float32(w)/960, float32(h)/540))
 		if a.text != nil {
 			a.text.forget(true)
 		}
 	}
-	a.dirty = true
+	return true
 }
 
 // newFrame: mpv has a new frame, or wants the last one drawn again; it comes on a thread of mpv.
@@ -431,6 +460,9 @@ func (a *app) frame() {
 }
 
 func (a *app) draw() {
+	if runtime.GOOS == "darwin" {
+		a.takeSize()
+	}
 	switch {
 	case a.sheet != nil:
 		a.drawSheet(a.sheet)

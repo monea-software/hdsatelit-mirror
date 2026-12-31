@@ -9,7 +9,6 @@ on:
       macs: {description: "On which Macs", default: '["macos-15", "macos-15-intel", "macos-26", "macos-26-intel"]'}
       tests: {description: "Only these tests of tools/try_program.py", default: ""}
       repeat: {description: "How many times", default: "1"}
-      signals: {description: "Falls in the libraries are left to the system: 1", default: ""}
       lines: {description: "Show the lines of the journal that contain this", default: ""}
   push:
     tags: ["v*-mac-*"]
@@ -103,20 +102,20 @@ jobs:
           TESTS: ${{ inputs.tests }}
           REPEAT: ${{ inputs.repeat }}
           MIRROR_LINES: ${{ inputs.lines }}
-          HDS_MIRROR_SYSTEM_SIGNALS: ${{ inputs.signals }}
         run: |
           hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
           cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/
           codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
           "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
-          if [ "$TESTS" = diag26 ]; then python3 tools/diag26.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts; exit 1; fi
           bad=0
           for i in $(seq "${REPEAT:-1}"); do
             MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures $TESTS || bad=1
           done
           [ $bad = 0 ]
           [ -z "$TESTS" ] || exit 0
+          # with guarded memory: whoever writes past the end of his own falls right there
+          MIRROR_GUARD=1 MIRROR_PATIENCE=15 MIRROR_STARTS=4 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures sizes starts
           # somebody whose folders have letters outside of the simple ones
           for name in "Zoe Żółć ăîșț" "Николай Ёжиков" "محمد علي"; do
             h="/tmp/$name"; mkdir -p "$h/Applications" "$h/tmp"; cp -R "/tmp/HD Satelit Mirror.app" "$h/Applications/"

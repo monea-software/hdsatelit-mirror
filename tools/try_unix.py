@@ -13,6 +13,8 @@ class Program(object):
 		e = dict(os.environ, **(env or {}))
 		if folder:
 			e["HDS_MIRROR_FOLDER"] = folder
+		if e.get("MIRROR_GUARD"):          # on a Mac: every piece of memory by itself, so that whoever writes past its end falls right there
+			e["DYLD_INSERT_LIBRARIES"] = "/usr/lib/libgmalloc.dylib"
 		self.p = subprocess.Popen([exe] + list(args), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=e, text=True, encoding="utf-8", errors="replace")
 		self.pid = self.p.pid
 		self.answers, self.log = queue.Queue(), []

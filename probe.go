@@ -96,6 +96,8 @@ func (a *app) order(w []string, line string) string {
 		}
 	case "move":
 		inject(eventMotion, func(e *event) { e.putFloat(28, num(1)); e.putFloat(32, num(2)) })
+	case "size":
+		sdl.SetWindowSize(a.window, int32(num(1)), int32(num(2)))
 	case "wheel":
 		inject(eventWheel, func(e *event) { e.putFloat(28, num(1)) })
 	case "shot":

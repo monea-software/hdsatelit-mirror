@@ -258,6 +258,28 @@ def test_mouse():
 		r.stop()
 
 
+def test_sizes():
+	"""The window is made larger and smaller while the channel plays, also larger than the screen; everything is drawn for the new size at once."""
+	r = Receiver("127.0.0.2", stream=TS).start()
+	try:
+		with Run("--search", A) as x:
+			s = x.wait("the picture", lambda s: s.get("shown"), 40)
+			first, l = s["size"], []
+			x.do("text m")
+			for w, h in ((800, 450), (1000, 700), (640, 400), (1900, 1000), (500, 300), (900, 900), (480, 270), (1280, 720), (700, 420)):
+				before = s["size"]
+				x.do("size %d %d" % (w, h))
+				s = x.wait("the size %d %d" % (w, h), lambda s: s["size"] != before)
+				l.append("%dx%d" % tuple(s["size"]))
+				time.sleep(.15)
+			n = s["frames"]
+			x.wait("the picture goes on", lambda s: s["frames"] > n + 10)
+			x.shot("sizes")
+			return "%dx%d at first, then %s" % (first[0], first[1], " ".join(l))
+	finally:
+		r.stop()
+
+
 def test_held():
 	"""A key held down: the arrows go on, a letter, Menu and OK are given once."""
 	r = Receiver("127.0.0.2", stream=TS).start()
