@@ -27,17 +27,21 @@ IN
 cat >"$work/in.sh" <<'IN'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
-apt-get install -y -qq --no-install-recommends xvfb xauth python3 libegl1 libgl1-mesa-dri pulseaudio pulseaudio-utils >/dev/null 2>&1
 useradd -m tester; chmod -R a+rwX /w
 if [ $KIND = deb ]; then
+	# before anything else: what the tests bring along would hide what the package forgets to ask for
 	apt-get install -y -qq --no-install-recommends /w/hdsatelit-mirror_*.deb 2>&1 | tail -1
+	wrong=$(ldd -r /usr/lib/hdsatelit-mirror/lib*.so.* 2>&1 | grep -E "undefined symbol|not found" | sort -u)
+	[ -z "$wrong" ] && echo "GOOD on an empty system the package brings all that it needs" || echo "BAD  on an empty system something is missing: $wrong"
 	P=/usr/bin/hdsatelit-mirror
 else
 	cd /opt; cp /w/HDSatelit-Mirror-*.AppImage m.AppImage; ./m.AppImage --appimage-extract >/dev/null; chmod -R a+rX squashfs-root
 	P=/opt/squashfs-root/AppRun
 fi
+apt-get install -y -qq --no-install-recommends xvfb xauth python3 libegl1 libgl1-mesa-dri >/dev/null 2>&1
 . /etc/os-release; echo "== $PRETTY_NAME, $KIND: $($P --version)"
 su tester -c "cd /w && MIRROR_PATIENCE=4 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x800x24' python3 tools/try_program.py $P channel.ts shots $TESTS" 2>&1
+apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils >/dev/null 2>&1
 su tester -c "export XDG_RUNTIME_DIR=/tmp/rt; mkdir -p -m 700 /tmp/rt /tmp/shots; pulseaudio -D --exit-idle-time=-1 -n -L 'module-null-sink sink_name=null' -L module-native-protocol-unix; sleep 2
 timeout 40 parec -d null.monitor --rate=48000 --channels=2 --format=s16le >/tmp/sound.raw & sleep 1; LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 /w/sound.py $P; sleep 1"
 python3 -c "
