@@ -193,7 +193,7 @@ func (t *typist) measureRun(r run, size int) (w, h, lower float32) {
 		return 0, 0, 0
 	}
 	var x, y int32
-	ttf.GetStringSize(f, r.s, 0, &x, &y)
+	drawingLetters(func() { ttf.GetStringSize(f, r.s, 0, &x, &y) })
 	return float32(x), float32(y), float32(ttf.GetFontAscent(f) - ttf.GetFontAscent(t.fonts[size][0]))
 }
 
@@ -338,7 +338,8 @@ func (t *typist) piece(r run, size int, color uint32) *drawnText {
 		return d
 	}
 	d.w, d.h, d.lower = t.measureRun(r, size)
-	s := ttf.RenderTextBlended(f, r.s, 0, color)
+	var s uintptr
+	drawingLetters(func() { s = ttf.RenderTextBlended(f, r.s, 0, color) })
 	if s == 0 {
 		return d
 	}

@@ -117,7 +117,6 @@ func start(address, renderer, options string, probing bool) error {
 			return err
 		}
 	}
-	signalState("the libraries")
 	sdl.SetAppMetadata(appName, version, "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_APP_ID", "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_RENDER_DIRECT3D_THREADSAFE", "1") // mpv decodes on the same device, from its own thread
@@ -130,7 +129,6 @@ func start(address, renderer, options string, probing bool) error {
 	if !sdl.Init(0x20) { // video; the sound is opened by mpv
 		return sdlError("SDL")
 	}
-	signalState("SDL_Init")
 	if !ttf.Init() {
 		return sdlError("SDL_ttf")
 	}
@@ -141,11 +139,8 @@ func start(address, renderer, options string, probing bool) error {
 	if err := a.createWindow(renderer); err != nil {
 		return err
 	}
-	signalState("the window")
 	a.open()
-	signalState("the letters")
 	a.draw()
-	signalState("the first drawing")
 	sdl.EnableScreenSaver() // SDL keeps the screen of the computer on from its start; here only while something plays (times)
 	// the player is large: while it is loaded the window is already there, and the receiver is already asked for
 	go func() {
@@ -196,7 +191,6 @@ func loadPlayer(a *app, options string) (*player, error) {
 }
 
 func (a *app) playerReady(p *player, err error) {
-	signalState("the player")
 	if err == nil {
 		p.tell, p.say = a.played, func(t string) { a.line = t; a.dirty = true }
 		p.volume(a.kept.Volume)
@@ -206,7 +200,6 @@ func (a *app) playerReady(p *player, err error) {
 		a.failed, a.quit = err, true
 		return
 	}
-	signalState("the render context")
 	a.player = p
 	note("window %s, renderer %s, picture %s, language %s", sdl.GetCurrentVideoDriver(), sdl.GetRendererName(a.renderer), a.pic.kind, language)
 	if a.on && a.asleep != 1 {
@@ -341,19 +334,15 @@ func (a *app) loop() {
 				a.event(e)
 			}
 		}
-		signalState("events")
 		a.runPosted()
-		signalState("what was posted")
 		a.showDelayed(false)
 		a.times()
 		if a.pending.Swap(false) {
 			a.frame()
-			signalState("a frame")
 		}
 		if a.dirty && !a.hidden {
 			a.dirty = false
 			a.draw()
-			signalState("a drawing")
 		}
 	}
 }
