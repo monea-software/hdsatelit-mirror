@@ -10,8 +10,21 @@ on:
 permissions:
   contents: read
 jobs:
+  channel:
+    # the channels that are not real, made where the encoders are at hand
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          bash tools/make_channel.sh channel.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: channel
+          path: channel*.ts
   libraries:
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
@@ -22,10 +35,20 @@ jobs:
         with:
           path: libs/out-macos
           key: libs-${{ matrix.os }}-${{ hashFiles('packaging/libraries/*') }}
-      - if: steps.kept.outputs.cache-hit != 'true'
+      - name: the tools, ready made (Homebrew builds them from their sources on an Intel Mac, for an hour)
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
-          brew install nasm ninja meson pkg-config
-          mkdir -p libs && WORK=$PWD/libs JOBS=4 bash packaging/libraries/build.sh macos
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install -q meson==1.9.1 ninja jinja2
+          curl -sSL --fail -o "$RUNNER_TEMP/nasm.zip" https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+          echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  $RUNNER_TEMP/nasm.zip" | shasum -a 256 -c
+          unzip -q -j "$RUNNER_TEMP/nasm.zip" '*/nasm' -d "$RUNNER_TEMP/tools/bin"
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          command -v pkg-config || HOMEBREW_NO_AUTO_UPDATE=1 brew install pkgconf
+          command -v cmake
+      - name: the libraries
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: mkdir -p libs && WORK=$PWD/libs JOBS=4 bash packaging/libraries/build.sh macos
       - uses: actions/upload-artifact@v4
         with:
           name: libs-${{ matrix.os }}
@@ -55,7 +78,7 @@ jobs:
           name: HDSatelit-Mirror-macOS
           path: out/*.dmg
   try:
-    needs: application
+    needs: [application, channel]
     strategy:
       fail-fast: false
       matrix:
@@ -66,14 +89,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: HDSatelit-Mirror-macOS
+      - uses: actions/download-artifact@v4
+        with:
+          name: channel
       - run: |
           hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
           cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/
           codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
           "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
-          brew install ffmpeg
-          bash tools/make_channel.sh channel.ts
           MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password
       - if: always()
         uses: actions/upload-artifact@v4
