@@ -110,6 +110,7 @@ jobs:
           codesign --verify --deep --strict "/tmp/HD Satelit Mirror.app"
           "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" --version
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
+          if [ "$TESTS" = diag26 ]; then python3 tools/diag26.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts; exit 1; fi
           bad=0
           for i in $(seq "${REPEAT:-1}"); do
             MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures $TESTS || bad=1
