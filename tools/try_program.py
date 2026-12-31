@@ -83,19 +83,20 @@ def test_only_one():
 			time.sleep(.5)
 			x.shot("menu")
 			assert r.keys[:2] == [139, 108] and r.row == 1, r.keys
-			x.do("click 400 300")
-			time.sleep(.5)
-			c = [m for m in r.mouse if m["fel"] == "clic"][0]
-			# the window is smaller than it asks for on a small screen, and the picture keeps its shape in it
+			# the window is smaller on a small screen, and the picture keeps its shape in it; the same place of the picture everywhere
 			W, H = s["size"]
 			w = min(W, H * 16 / 9)
-			px, py = (400 - (W - w) / 2) / w * 100, (300 - (H - w * 9 / 16) / 2) / (w * 9 / 16) * 100
+			X, Y = round((W - w) / 2 + w * 400 / 1280), round((H - w * 9 / 16) / 2 + w * 300 / 1280)
+			x.do("click %d %d" % (X, Y))
+			time.sleep(.5)
+			c = [m for m in r.mouse if m["fel"] == "clic"][0]
+			px, py = (X - (W - w) / 2) / w * 100, (Y - (H - w * 9 / 16) / 2) / (w * 9 / 16) * 100
 			assert abs(float(c["xp"]) - px) < .2 and abs(float(c["yp"]) - py) < .2 and r.row == 2, (c, px, py, r.row)
 			x.do("wheel -1")
 			time.sleep(.4)
 			assert r.mouse[-1]["fel"] == "rotita" and r.mouse[-1]["pasi"] == "1", r.mouse[-1]
 			k = x.p.state()["keys_ms"]
-			x.do("click 400 300 3")
+			x.do("click %d %d 3" % (X, Y))
 			x.wait("the menu closed", lambda s: s["empty"])
 			assert r.keys[-1] == 174
 			x.do("wheel 1", "wheel -3")
