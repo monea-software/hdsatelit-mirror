@@ -74,7 +74,7 @@ jobs:
           for i in 2 3 4; do sudo ifconfig lo0 alias 127.0.0.$i; done
           brew install ffmpeg
           bash tools/make_channel.sh channel.ts
-          python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby channels password
+          MIRROR_PATIENCE=3 MIRROR_STARTS=20 python3 tools/try_program.py "/tmp/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts pictures only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password
       - if: always()
         uses: actions/upload-artifact@v4
         with:

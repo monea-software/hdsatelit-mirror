@@ -132,10 +132,10 @@ if ! done_already ffmpeg; then
 	unpack ffmpeg-8.1.4.tar.xz ffmpeg
 	if [ "$system" = windows ]; then
 		more=(--enable-schannel --enable-d3d11va --enable-dxva2 --disable-w32threads --enable-pthreads)
-
+	elif [ "$system" = macos ]; then
+		more=(--enable-securetransport --enable-videotoolbox --enable-audiotoolbox)
 	else
 		more=(--enable-openssl --enable-vaapi --enable-libdrm)
-
 	fi
 	(cd ffmpeg && ./configure --prefix="$prefix" "${ffmpeg_cross[@]}" --pkg-config=pkg-config --pkg-config-flags=--static --extra-cflags="-I$prefix/include $CFLAGS" --extra-ldflags="-L$prefix/lib" \
 		--enable-static --disable-shared --enable-pic --disable-programs --disable-doc --disable-avdevice --disable-encoders --disable-muxers --disable-indevs --disable-outdevs --disable-autodetect \
