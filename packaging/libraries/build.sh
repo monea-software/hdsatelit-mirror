@@ -213,7 +213,7 @@ if ! done_already mpv; then
 	if [ "$system" = windows ]; then
 		o+=(-Dwin32-threads=enabled -Dwasapi=enabled -Dd3d11=enabled -Dshaderc=enabled -Dspirv-cross=enabled -Dd3d-hwaccel=enabled -Dcuda-hwaccel=enabled -Dcuda-interop=enabled)
 	elif [ "$system" = macos ]; then
-		o+=(-Dcoreaudio=enabled -Dcocoa=enabled -Dgl-cocoa=enabled -Dvideotoolbox-gl=enabled -Diconv=enabled)
+		o+=(-Dcoreaudio=enabled -Dcocoa=enabled -Dgl-cocoa=enabled -Dvideotoolbox-gl=enabled)
 	else
 		o+=("-Dc_link_args=['-static-libgcc', '-Wl,--exclude-libs,ALL']" -Dpulse=enabled -Dalsa=enabled -Degl=enabled -Dvaapi=enabled -Dvaapi-drm=enabled -Ddrm=enabled -Dcuda-hwaccel=enabled -Dcuda-interop=enabled)
 	fi
