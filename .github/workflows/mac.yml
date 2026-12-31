@@ -38,7 +38,7 @@ jobs:
         id: kept
         with:
           path: libs/out-macos
-          key: libs-${{ matrix.os }}-${{ hashFiles('packaging/libraries/*') }}
+          key: libs-${{ matrix.os }}-${{ hashFiles('packaging/libraries/build.sh', 'packaging/libraries/versions.txt') }}
       - name: the tools, ready made (Homebrew builds them from their sources on an Intel Mac, for an hour)
         if: steps.kept.outputs.cache-hit != 'true'
         run: |
@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
