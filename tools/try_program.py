@@ -511,6 +511,28 @@ def test_bad_streams():
 	return "; ".join(took)
 
 
+def test_times_back():
+	"""The stream rests for longer than the reserve lasts and then its times begin again, as when the station starts its encoder anew: data come, but the player,
+	which waits for the reserve, does not count them as one. The picture has to go on. Seen with a channel the computer hardly manages: 4K, without the card."""
+	r = Receiver("127.0.0.2", stream=TS[:-3] + "-uhd.ts")
+	r.rest = 1.2
+	r.start()
+	try:
+		with Run("--search", A, "--mpv", MPV + ",hwdec=no") as x:
+			x.wait("the picture", lambda s: s.get("shown") and s["frames"] > 5, 60)
+			t, longest, frames, since = time.time(), 0, 0, time.time()
+			while time.time() - t < 40:
+				n = x.p.state()["frames"]
+				if n != frames:
+					frames, since = n, time.time()
+				longest = max(longest, time.time() - since)
+				time.sleep(.2)
+			assert longest < 12 * PATIENCE, "nothing new for %.0f s" % longest
+			return "the longest stop %.1f s in 40, asked for %d times" % (longest, r.streams)
+	finally:
+		r.stop()
+
+
 def test_formats():
 	"""The kinds of channels there are (tools/make_channel.sh), then the same channel decoded without the graphics card and drawn in the other ways."""
 	said = []

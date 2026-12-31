@@ -9,6 +9,7 @@ on:
       macs: {description: "On which Macs", default: '["macos-15", "macos-15-intel", "macos-26", "macos-26-intel"]'}
       tests: {description: "Only these tests of tools/try_program.py", default: ""}
       repeat: {description: "How many times", default: "1"}
+      signals: {description: "Falls in the libraries are left to the system: 1", default: ""}
       lines: {description: "Show the lines of the journal that contain this", default: ""}
   push:
     tags: ["v*-mac-*"]
@@ -102,6 +103,7 @@ jobs:
           TESTS: ${{ inputs.tests }}
           REPEAT: ${{ inputs.repeat }}
           MIRROR_LINES: ${{ inputs.lines }}
+          HDS_MIRROR_SYSTEM_SIGNALS: ${{ inputs.signals }}
         run: |
           hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
           cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/

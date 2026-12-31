@@ -56,6 +56,7 @@ class Receiver(object):
 		self.ip, self.port, self.kind, self.name, self.mac, self.service, self.version = ip, port, kind, name, mac, service, version
 		self.stream = open(stream, "rb").read() if stream else None
 		self.first = b""          # sent before the stream, at every new connection
+		self.rest = 0             # seconds of silence before the stream begins again, with its times from the beginning
 		self.busy = self.dead_stream = False
 		self.standby = False
 		self.window = None
@@ -237,6 +238,8 @@ class Receiver(object):
 							time.sleep(.2)
 							continue
 						self.wfile.write(me.stream[at:at + step])
+						if at + step >= len(me.stream):
+							time.sleep(me.rest)
 						at = (at + step) % len(me.stream)
 						time.sleep(step / rate)
 				except OSError:

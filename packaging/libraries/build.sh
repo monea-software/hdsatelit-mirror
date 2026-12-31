@@ -267,7 +267,7 @@ if [ "$system" = windows ]; then
 	cp "$prefix/bin/libmpv-2.dll" "$out/" && $T-strip "$out/libmpv-2.dll"
 	$T-objdump -p "$out/libmpv-2.dll" | grep "DLL Name"
 elif [ "$system" = macos ]; then
-	cp -L "$prefix/lib/libmpv.2.dylib" "$out/" && strip -x "$out/libmpv.2.dylib"
+	cp -L "$prefix/lib/libmpv.2.dylib" "$out/"
 	otool -L "$out/libmpv.2.dylib"
 	if otool -L "$out/libmpv.2.dylib" | tail -n +3 | grep -v -E '^[[:space:]]*(/usr/lib/|/System/)'; then echo "it needs something that is not part of the system"; exit 1; fi
 else

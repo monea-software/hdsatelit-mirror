@@ -96,7 +96,8 @@ func newPlayer(post func(func()), options map[string]string) (*player, error) {
 	}
 	p := &player{h: h, post: post, quit: make(chan struct{})}
 	mpv.RequestLogMessages(h, map[bool]string{true: "v", false: "warn"}[verbose])
-	mpv.ObserveProperty(h, 1, "paused-for-cache", 0)
+	// as a flag: told only when it changes. Without a kind it is told again with everything that comes in, and a stop would never be counted to its end
+	mpv.ObserveProperty(h, 1, "paused-for-cache", 3)
 	go p.events()
 	return p, nil
 }
@@ -139,7 +140,8 @@ func (p *player) events() {
 				})
 			}
 		case mpvPropertyChange:
-			// the stream has stopped, though its connection is open: the receiver may have lost its signal. Short stops one after another are only
+			// the stream has stopped, though its connection is open: the receiver may have lost its signal, or the times of the station have jumped
+			// back while the player waited, and it does not count what comes now as a reserve. Short stops one after another are only
 			// a slow network or a slow computer: each is counted from its own beginning
 			p.post(func() {
 				p.stops++

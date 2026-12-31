@@ -117,6 +117,7 @@ func start(address, renderer, options string, probing bool) error {
 			return err
 		}
 	}
+	systemSignals()
 	sdl.SetAppMetadata(appName, version, "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_APP_ID", "com.hdsatelit.mirror")
 	sdl.SetHint("SDL_RENDER_DIRECT3D_THREADSAFE", "1") // mpv decodes on the same device, from its own thread
