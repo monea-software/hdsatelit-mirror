@@ -213,12 +213,13 @@ if ! done_already mpv; then
 	if [ "$system" = windows ]; then
 		o+=(-Dwin32-threads=enabled -Dwasapi=enabled -Dd3d11=enabled -Dshaderc=enabled -Dspirv-cross=enabled -Dd3d-hwaccel=enabled -Dcuda-hwaccel=enabled -Dcuda-interop=enabled)
 	elif [ "$system" = macos ]; then
-		o+=(-Dcoreaudio=enabled -Dcocoa=enabled -Dgl-cocoa=enabled -Dvideotoolbox-gl=enabled)
+		o+=(-Dcoreaudio=enabled -Dcocoa=enabled -Dswift-build=enabled -Dgl-cocoa=enabled -Dvideotoolbox-gl=enabled)
 	else
 		o+=("-Dc_link_args=['-static-libgcc', '-Wl,--exclude-libs,ALL']" -Dpulse=enabled -Dalsa=enabled -Degl=enabled -Dvaapi=enabled -Dvaapi-drm=enabled -Ddrm=enabled -Dcuda-hwaccel=enabled -Dcuda-interop=enabled)
 	fi
 	meson setup mpv/_b mpv "${cross[@]}" --prefix="$prefix" --libdir=lib --buildtype=release --default-library=shared -Dprefer_static=true --wrap-mode=nodownload "${o[@]}" || { tail -40 mpv/_b/meson-logs/meson-log.txt; exit 1; }
-	ninja -C mpv/_b -j$jobs && ninja -C mpv/_b install >/dev/null
+	ninja -C mpv/_b -j$jobs
+	ninja -C mpv/_b install >/dev/null
 	mark mpv
 fi
 if [ "$system" = linux ] && ! done_already sdl; then
