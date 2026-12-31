@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/draw"
 	"image/png"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -845,7 +846,13 @@ func (a *app) drawBar() float32 {
 func (a *app) about() {
 	a.turn.Add(1)
 	s := a.show(&sheet{title: appName + " " + version, back: a.before})
-	s.text = tr("about_text") + "\n" + strings.TrimPrefix(pageHome, "https://") + "\n\n" + tr("license_text") + "\n\n" + tr("libraries") + "\n" + libraries +
+	head, list := tr("libraries"), libraries
+	if runtime.GOOS == "darwin" {
+		// there two lines of a file mpv is built with are changed (packaging/libraries/build.sh), so not "Libraries, unchanged:"
+		head = regexp.MustCompile(`[,،，].*?(\s?[:：])$`).ReplaceAllString(head, "$1")
+		list = strings.Replace(list, "mpv 0.42,", "mpv 0.42 (meson.build: 2 lines changed),", 1)
+	}
+	s.text = tr("about_text") + "\n" + strings.TrimPrefix(pageHome, "https://") + "\n\n" + tr("license_text") + "\n\n" + head + "\n" + list +
 		"\n\n" + tr("source_code") + "\n" + strings.TrimPrefix(pageCode, "https://") + "\n\n" + copyright
 	s.button(tr("back"), a.before).button(tr("open_page"), func() { sdl.OpenURL(pageHome) })
 	if a.newer != "" {

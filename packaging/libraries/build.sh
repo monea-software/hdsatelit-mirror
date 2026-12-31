@@ -211,6 +211,7 @@ if ! done_already mpv; then
 	unpack mpv-0.42.0.tar.gz mpv
 	if [ "$system" = macos ]; then
 		# without Vulkan two Swift files are left out that the others need
+		cp mpv/meson.build meson.build.of-mpv
 		python3 - mpv/meson.build <<'END'
 import sys
 p = sys.argv[1]
@@ -218,7 +219,7 @@ s = open(p).read()
 for a, b in (("if features['cocoa'] and features['vulkan'] and features['swift']\n", "if features['cocoa'] and features['swift']\n"),
 		("    sources += files('video/out/vulkan/context_mac.m')\n", "    if features['vulkan']\n        sources += files('video/out/vulkan/context_mac.m')\n    endif\n")):
 	assert s.count(a) == 1, a
-	s = s.replace(a, b)
+	s = s.replace(a, "# changed for HD Satelit Mirror, 31 December 2026: also without Vulkan\n" + b)
 open(p, "w").write(s)
 END
 	fi
@@ -250,6 +251,7 @@ cp mpv/LICENSE.LGPL "$l/mpv-LGPL-2.1.txt"; cp mpv/Copyright "$l/mpv-copyright.tx
 cp ffmpeg/COPYING.LGPLv2.1 "$l/FFmpeg-LGPL-2.1.txt"; cp ffmpeg/LICENSE.md "$l/FFmpeg.txt"
 cp libplacebo/LICENSE "$l/libplacebo-LGPL-2.1.txt"; cp libass/COPYING "$l/libass.txt"; cp dav1d/COPYING "$l/dav1d.txt"
 cp freetype/docs/FTL.TXT "$l/FreeType-FTL.txt"; cp harfbuzz/COPYING "$l/HarfBuzz.txt"; cp fribidi/COPYING "$l/FriBidi-LGPL-2.1.txt"; cp zlib/LICENSE "$l/zlib.txt"
+if [ "$system" = macos ]; then diff -u meson.build.of-mpv mpv/meson.build >"$l/mpv-changes.txt" || true; fi
 if [ "$system" = linux ]; then sed -n '1,/\*\//p' libdrm/xf86drm.h >"$l/libdrm.txt"; cp libdisplay-info/LICENSE "$l/libdisplay-info.txt"; fi
 if [ "$system" = windows ]; then
 	cp shaderc/LICENSE "$l/shaderc-Apache-2.0.txt"; cp shaderc/third_party/glslang/LICENSE.txt "$l/glslang.txt"; cp shaderc/third_party/spirv-tools/LICENSE "$l/SPIRV-Tools-Apache-2.0.txt"; cp spirv-cross/LICENSE "$l/SPIRV-Cross-Apache-2.0.txt"
