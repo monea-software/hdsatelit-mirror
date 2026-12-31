@@ -50,9 +50,6 @@ func drawingLetters(draw func()) {
 	now := new(signalStack)
 	if s.stack(nil, now); now.flags&1 != 0 { // SS_ONSTACK
 		s.back(0, 0x80000000, 0) // UC_RESET_ALT_STACK: only the mark
-		was := now.flags
-		s.stack(nil, now)
-		note("signals: stack marked %d after letters, now %d", was, now.flags)
 	}
 	s.mask(3, before, nil)
 }
