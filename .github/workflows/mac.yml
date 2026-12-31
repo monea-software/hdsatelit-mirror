@@ -6,6 +6,7 @@ name: mac
 on:
   workflow_dispatch:
     inputs:
+      macs: {description: "On which Macs", default: '["macos-15", "macos-15-intel", "macos-26", "macos-26-intel"]'}
       tests: {description: "Only these tests of tools/try_program.py", default: ""}
       repeat: {description: "How many times", default: "1"}
       lines: {description: "Show the lines of the journal that contain this", default: ""}
@@ -87,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+        os: ${{ fromJSON(inputs.macs || '["macos-15", "macos-15-intel", "macos-26", "macos-26-intel"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -118,6 +119,11 @@ jobs:
             h="/tmp/$name"; mkdir -p "$h/Applications" "$h/tmp"; cp -R "/tmp/HD Satelit Mirror.app" "$h/Applications/"
             HOME="$h" TMPDIR="$h/tmp" python3 tools/try_home.py "$h/Applications/HD Satelit Mirror.app/Contents/MacOS/hdsatelit-mirror" channel.ts "$name"
           done
+      - if: failure()
+        run: |
+          sleep 20          # the system writes the reports of the crashes a little later
+          python3 tools/mac_crash.py
+          mkdir -p pictures; cp ~/Library/Logs/DiagnosticReports/hdsatelit*.ips pictures/ || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
