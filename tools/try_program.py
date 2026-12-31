@@ -40,6 +40,8 @@ class Run(object):
 	def __exit__(self, kind, *a):
 		self.p.__exit__(kind, *a)
 		c = self.p.code(5000)
+		if os.environ.get("MIRROR_LINES"):          # only these lines of the journal, also when all is well
+			print("\n".join("  | " + l for l in self.p.log if os.environ["MIRROR_LINES"] in l), flush=True)
 		if kind is None and c != 0:
 			raise AssertionError("it ended with the code %s" % (c if c is None else hex(c & 0xffffffff)))
 

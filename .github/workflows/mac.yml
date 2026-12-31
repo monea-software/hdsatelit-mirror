@@ -8,6 +8,7 @@ on:
     inputs:
       tests: {description: "Only these tests of tools/try_program.py", default: ""}
       repeat: {description: "How many times", default: "1"}
+      lines: {description: "Show the lines of the journal that contain this", default: ""}
   push:
     tags: ["v*-mac-*"]
 permissions:
@@ -100,6 +101,7 @@ jobs:
           ALL: only_one choice nothing other_image restart standby mouse held signs addresses closing starts channels password new_mac asleep_again no_phones languages
           TESTS: ${{ inputs.tests }}
           REPEAT: ${{ inputs.repeat }}
+          MIRROR_LINES: ${{ inputs.lines }}
         run: |
           hdiutil attach -nobrowse -mountpoint /tmp/image HDSatelit-Mirror-*-macOS.dmg
           cp -R "/tmp/image/HD Satelit Mirror.app" /tmp/
