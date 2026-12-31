@@ -48,7 +48,7 @@ xattr -cr "$app"
 codesign --force --sign - "$c/Frameworks"/*.dylib
 codesign --force --sign - --identifier com.hdsatelit.mirror "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-for f in "$c/MacOS/hdsatelit-mirror" "$c/Frameworks"/*.dylib; do echo "$(basename "$f"): $(lipo -archs "$f")"; otool -L "$f" | sed 1d | grep -v -E '/usr/lib/|/System/|@loader_path' && { echo "it needs something from outside"; exit 1; } || true; done
+for f in "$c/MacOS/hdsatelit-mirror" "$c/Frameworks"/*.dylib; do echo "$(basename "$f"): $(lipo -archs "$f")"; otool -L "$f" | grep '^[[:space:]]' | grep -v -E '/usr/lib/|/System/|@loader_path' && { echo "it needs something from outside"; exit 1; } || true; done
 
 ln -s /Applications "$t/image/Applications"
 rm -f "$out/HDSatelit-Mirror-$version-macOS.dmg"
