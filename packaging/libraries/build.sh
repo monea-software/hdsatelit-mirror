@@ -2,7 +2,7 @@
 # Copyright (C) 2026 moneasoftware.com (Monea Eduard) & hdsatelit.com (HD Satelit)
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Builds the libraries of HD Satelit Mirror from the sources of their authors, unchanged, under the LGPL: libmpv with FFmpeg and what they need
+# Builds the libraries of HD Satelit Mirror from the sources of their authors, unchanged (on a Mac, two lines of meson.build of mpv), under the LGPL: libmpv with FFmpeg and what they need
 # inside it (one file), and for Linux also SDL 3 and SDL_ttf 3. Only what is needed to watch a receiver is in it: the decoders, but no encoders,
 # no scripts, no discs. For Linux and Windows it runs inside the container of the Dockerfile beside it:
 #
@@ -209,6 +209,19 @@ fi
 if ! done_already mpv; then
 	get mpv-0.42.0.tar.gz https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz
 	unpack mpv-0.42.0.tar.gz mpv
+	if [ "$system" = macos ]; then
+		# without Vulkan two Swift files are left out that the others need
+		python3 - mpv/meson.build <<'END'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+for a, b in (("if features['cocoa'] and features['vulkan'] and features['swift']\n", "if features['cocoa'] and features['swift']\n"),
+		("    sources += files('video/out/vulkan/context_mac.m')\n", "    if features['vulkan']\n        sources += files('video/out/vulkan/context_mac.m')\n    endif\n")):
+	assert s.count(a) == 1, a
+	s = s.replace(a, b)
+open(p, "w").write(s)
+END
+	fi
 	o=(-Dauto_features=disabled -Dgpl=false -Dcplayer=false -Dlibmpv=true -Dbuild-date=false -Dgl=enabled -Dplain-gl=enabled -Dzlib=enabled -Dvector=enabled)
 	if [ "$system" = windows ]; then
 		o+=(-Dwin32-threads=enabled -Dwasapi=enabled -Dd3d11=enabled -Dshaderc=enabled -Dspirv-cross=enabled -Dd3d-hwaccel=enabled -Dcuda-hwaccel=enabled -Dcuda-interop=enabled)
